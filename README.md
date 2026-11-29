@@ -1,4 +1,4 @@
-# Aviso de siniestro de hogar — Aseguradora Cordillera
+﻿# Aviso de siniestro de hogar — Aseguradora Cordillera
 
 Corte vertical: API (Express + TypeScript), persistencia (MySQL 8.4) y pantalla del asesor (Angular).
 Las decisiones, supuestos y riesgos están en `DECISIONES.md`, `RIESGOS.md`, `INCIDENTE.md` y `GUIA-EXTENSION.md`.
@@ -11,6 +11,7 @@ Docker con Compose y Node.js 22 o superior (solo para pruebas y desarrollo fuera
 cp .env.example .env          # en PowerShell: Copy-Item .env.example .env
 docker compose up -d --build
 ```
+- Pantalla del asesor: <http://localhost:4200>.
 - API: <http://localhost:3000> (salud: `GET /api/salud`).
 - MySQL queda publicado solo en `127.0.0.1:3307`. Los datos persisten en el volumen `mysql_data`.
 - Al arrancar, el backend aplica las migraciones de `backend/db/migrations` (esquema y datos del enunciado).
@@ -19,14 +20,14 @@ docker compose up -d --build
 - Reiniciar desde cero: `docker compose down -v`.
 
 ## Probar
+Un solo comando ejecuta todas las pruebas (backend con vitest y frontend con `ng test`, incluida la revisión
+de accesibilidad con axe-core). No necesitan base de datos ni navegador:
 ```bash
-cd backend
-npm install
-npm test            # pruebas unitarias, de casos de uso y de la API (sin base de datos)
-npm run typecheck
-npm run perf        # mide p95 contra la API en ejecución (requiere docker compose up)
+npm run install:todo   # una vez
+npm test
 ```
-`npm run perf` falla (código de salida 1) si el p95 del GET supera 300 ms o el del POST supera 500 ms.
+Medición de rendimiento (requiere `docker compose up`): `npm run perf`.
+Falla (código de salida 1) si el p95 del GET supera 300 ms o el del POST supera 500 ms.
 Sus POST crean avisos con documento `PA PERF…`; para borrarlos:
 `DELETE FROM avisos WHERE reportante_documento LIKE 'PA PERF%';`
 
@@ -34,6 +35,12 @@ Sus POST crean avisos con documento `PA PERF…`; para borrarlos:
 ```bash
 docker compose up -d db
 cd backend && npm install && npm run dev      # lee ../.env (DB en 127.0.0.1:3307)
+```
+
+## Desarrollo del frontend fuera de Docker
+```bash
+docker compose up -d db backend
+cd frontend && npm install && npm start       # http://localhost:4200, proxy a la API en :3000
 ```
 
 ## Usuarios simulados
@@ -44,7 +51,9 @@ La autenticación real es del directorio corporativo. En esta prueba, cada rol t
 | asesor | `TOKEN_ASESOR` | `asesor-dev-token-cambiar` |
 | ajustador | `TOKEN_AJUSTADOR` | `ajustador-dev-token-cambiar` |
 
-Se envía como `Authorization: Bearer <token>`. Solo el ajustador recibe `valorReconstruccion`,
+Se envía como `Authorization: Bearer <token>`. La pantalla del asesor no guarda ni conoce el token: lo
+agrega el proxy (nginx en Docker, `proxy.conf.json` en desarrollo), que simula el gateway con SSO corporativo.
+Solo el ajustador recibe `valorReconstruccion`,
 `coberturas[].valorAsegurado` y `avisos[].reserva`.
 
 ## API
@@ -81,3 +90,4 @@ backend/db/migrations/   esquema y datos iniciales
 backend/tests/           vitest
 backend/perf/medir.mjs   medición de p95
 ```
+

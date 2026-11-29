@@ -43,5 +43,16 @@ services:
     ports:
       - "3000:3000"
 
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:3000
+      TOKEN_ASESOR: ${TOKEN_ASESOR}
+    ports:
+      - "4200:80"
+
 volumes:
   mysql_data:
