@@ -103,6 +103,51 @@ describe('consulta de póliza', () => {
   });
 });
 
+describe('cambio de rol', () => {
+  const radio = (valor: string) => q<HTMLInputElement>(`input[name="rol"][value="${valor}"]`)!;
+  const POLIZA_AJUSTADOR = {
+    ...POLIZA_INDIVIDUAL,
+    valorReconstruccion: 475_000_000,
+    coberturas: [{ codigo: 'edificio_agua', modalidad: 'valor_real', valorAsegurado: 380_000_000 }],
+    avisos: POLIZA_INDIVIDUAL.avisos.map((a) => ({ ...a, reserva: 3_460_000 })),
+  };
+
+  it('empieza como asesor, sin datos reservados y con formulario', async () => {
+    expect(radio('asesor').checked).toBe(true);
+    expect(q('.app')?.getAttribute('data-rol')).toBe('asesor');
+    await buscar();
+    expect(q('#campo-cobertura')).not.toBeNull();
+    expect(texto()).not.toContain('Valor de reconstrucción');
+    expect(el.querySelector('th.dato-reservado-col')).toBeNull();
+  });
+
+  it('al cambiar a ajustador recarga la póliza, muestra valores y reservas y oculta el formulario', async () => {
+    await buscar();
+    api.poliza = POLIZA_AJUSTADOR;
+    radio('ajustador').dispatchEvent(new Event('change', { bubbles: true }));
+    await tick();
+    expect(q('.app')?.getAttribute('data-rol')).toBe('ajustador');
+    expect(api.consultas).toHaveLength(2);
+    expect(texto()).toContain('Valor de reconstrucción');
+    expect(texto()).toContain('valor asegurado');
+    expect(el.querySelector('th.dato-reservado-col')?.textContent).toContain('Reserva');
+    expect(q('#campo-cobertura')).toBeNull();
+  });
+
+  it('al volver a asesor se descartan los datos reservados', async () => {
+    await buscar();
+    api.poliza = POLIZA_AJUSTADOR;
+    radio('ajustador').dispatchEvent(new Event('change', { bubbles: true }));
+    await tick();
+    api.poliza = POLIZA_INDIVIDUAL;
+    radio('asesor').dispatchEvent(new Event('change', { bubbles: true }));
+    await tick();
+    expect(texto()).not.toContain('Valor de reconstrucción');
+    expect(texto()).not.toMatch(/\$\s?380\.000\.000|\$\s?3\.460\.000/);
+    expect(q('#campo-cobertura')).not.toBeNull();
+  });
+});
+
 describe('registro de aviso', () => {
   beforeEach(async () => {
     await buscar();

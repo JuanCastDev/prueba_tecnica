@@ -23,8 +23,8 @@
   }
 
   @default {
-    <form (submit)="revisar($event)" novalidate aria-labelledby="titulo-form" [attr.aria-busy]="ocupado()">
-      <h3 id="titulo-form">Registrar aviso de siniestro</h3>
+    <form class="formulario" (submit)="revisar($event)" novalidate aria-labelledby="titulo-form" [attr.aria-busy]="ocupado()">
+      <h3 id="titulo-form" class="formulario-titulo">Datos del aviso</h3>
       <p class="ayuda">Los campos son obligatorios, salvo que se indique lo contrario.</p>
 
       @if (errorGeneral()) {
@@ -44,6 +44,8 @@
         </div>
       }
 
+      <fieldset class="grupo">
+        <legend>Datos del siniestro</legend>
       <div class="campo">
         <label for="campo-cobertura">Cobertura afectada</label>
         <select
@@ -144,7 +146,9 @@
         }
       </div>
 
-      <fieldset>
+      </fieldset>
+
+      <fieldset class="grupo">
         <legend>Reportante (quien llama)</legend>
 
         <div class="campo">

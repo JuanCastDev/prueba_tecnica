@@ -21,6 +21,17 @@ server {
     access_log off;
   }
 
+  # SOLO DEMOSTRACION: permite alternar de rol desde la pantalla. En produccion el rol lo fija la identidad
+  # del directorio corporativo y esta ruta no existe.
+  location /api-ajustador/ {
+    proxy_pass ${BACKEND_URL}/api/;
+    proxy_set_header Authorization "Bearer ${TOKEN_AJUSTADOR}";
+    proxy_set_header Host $host;
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 15s;
+    access_log off;
+  }
+
   location / {
     try_files $uri $uri/ /index.html;
     add_header Cache-Control "no-cache" always;

@@ -4,6 +4,8 @@ export type EstadoAviso = 'registrado' | 'ajuste_especial';
 export interface CoberturaResumen {
   codigo: string;
   modalidad: string;
+  /** Solo en la respuesta del rol ajustador. */
+  valorAsegurado?: number;
 }
 
 export interface ReportanteResumen {
@@ -20,6 +22,8 @@ export interface AvisoResumen {
   unidad: number | null;
   estado: EstadoAviso;
   reportante: ReportanteResumen;
+  /** Solo en la respuesta del rol ajustador. */
+  reserva?: number;
 }
 
 export interface Paginacion {
@@ -38,6 +42,7 @@ export interface PolizaDetalle {
   estado: 'vigente' | 'vencida';
   inmueble: { tipo: string; ciudad: string };
   tomador: { nombre: string; documento: string };
+  valorReconstruccion?: number;
   coberturas: CoberturaResumen[];
   avisos: AvisoResumen[];
   paginacion: Paginacion;

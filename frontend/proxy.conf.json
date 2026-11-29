@@ -1,4 +1,10 @@
 {
+  "/api-ajustador": {
+    "target": "http://localhost:3000",
+    "secure": false,
+    "pathRewrite": { "^/api-ajustador": "/api" },
+    "headers": { "Authorization": "Bearer ajustador-dev-token-cambiar" }
+  },
   "/api": {
     "target": "http://localhost:3000",
     "secure": false,

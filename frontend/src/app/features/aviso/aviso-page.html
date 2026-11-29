@@ -1,154 +1,203 @@
-<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="app" [attr.data-rol]="rol()">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-<header class="encabezado">
-  <h1>Aviso de siniestro de hogar</h1>
-  <p>Aseguradora Cordillera · Panel del asesor</p>
-</header>
-
-<main id="contenido" tabindex="-1">
-  <section aria-labelledby="titulo-buscar">
-    <h2 id="titulo-buscar">Consultar póliza</h2>
-    <form (submit)="buscar($event)" novalidate>
-      <div class="campo">
-        <label for="numero-poliza">Número de póliza</label>
-        <p id="ayuda-numero" class="ayuda">Dos letras, un guion y seis dígitos. Ejemplo: HG-204118.</p>
-        <div class="fila">
-          <input
-            id="numero-poliza"
-            type="text"
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck="false"
-            [value]="numero()"
-            [attr.aria-invalid]="errorNumero() ? 'true' : null"
-            [attr.aria-describedby]="errorNumero() ? 'ayuda-numero error-numero' : 'ayuda-numero'"
-            (input)="cambiarNumero($event)"
-          />
-          <button type="submit" class="btn btn-primario" [disabled]="cargando()">
-            {{ cargando() ? 'Consultando…' : 'Consultar' }}
-          </button>
-        </div>
-        @if (errorNumero()) {
-          <p id="error-numero" class="error"><span class="sr-only">Error: </span>{{ errorNumero() }}</p>
-        }
+  <header class="encabezado">
+    <div class="encabezado-contenido">
+      <div class="marca">
+        <h1>Aviso de siniestro de hogar</h1>
+        <p>Aseguradora Cordillera</p>
       </div>
-    </form>
 
-    <p class="sr-only" role="status">{{ anuncio() }}</p>
-    @if (cargando()) {
-      <p class="ayuda" aria-hidden="true">Cargando póliza…</p>
-    }
-
-    @if (errorCarga()) {
-      <div id="error-carga" class="alerta alerta-error" role="alert" tabindex="-1">
-        <p>{{ errorCarga() }}</p>
-        @if (poliza() === null && numero().trim() !== '') {
-          <button type="button" class="btn" (click)="reintentar()" [disabled]="cargando()">Intentar de nuevo</button>
-        }
-      </div>
-    }
-  </section>
-
-  @if (poliza(); as p) {
-    <section aria-labelledby="titulo-poliza" class="seccion">
-      <h2 id="titulo-poliza" tabindex="-1">Póliza {{ p.numero }}</h2>
-
-      @if (p.estado === 'vencida') {
-        <div class="alerta alerta-error" role="note">
-          Esta póliza está <strong>vencida</strong>: no se pueden registrar avisos nuevos.
+      <fieldset class="selector-rol">
+        <legend>Rol de la sesión (simulación)</legend>
+        <div class="opciones-rol">
+          <label class="opcion-rol" [class.activa]="rol() === 'asesor'">
+            <input type="radio" name="rol" value="asesor" [checked]="rol() === 'asesor'" (change)="cambiarRol('asesor')" />
+            Asesor
+          </label>
+          <label class="opcion-rol" [class.activa]="rol() === 'ajustador'">
+            <input type="radio" name="rol" value="ajustador" [checked]="rol() === 'ajustador'" (change)="cambiarRol('ajustador')" />
+            Ajustador
+          </label>
         </div>
+      </fieldset>
+    </div>
+
+    <p class="banda-rol">
+      @if (rol() === 'asesor') {
+        <strong>Rol: Asesor.</strong> Registra avisos durante la llamada. No ve valores asegurados, de reconstrucción ni reservas.
+      } @else {
+        <strong>Rol: Ajustador.</strong> Consulta valores asegurados, de reconstrucción y reservas. No registra avisos desde esta pantalla.
+      }
+    </p>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <section class="tarjeta" aria-labelledby="titulo-buscar">
+      <h2 id="titulo-buscar" class="tarjeta-titulo"><span class="paso" aria-hidden="true">1</span> Consultar póliza</h2>
+      <form class="busqueda" (submit)="buscar($event)" novalidate>
+        <div class="campo">
+          <label for="numero-poliza">Número de póliza</label>
+          <p id="ayuda-numero" class="ayuda">Dos letras, un guion y seis dígitos. Ejemplo: HG-204118.</p>
+          <div class="fila">
+            <input
+              id="numero-poliza"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              [value]="numero()"
+              [attr.aria-invalid]="errorNumero() ? 'true' : null"
+              [attr.aria-describedby]="errorNumero() ? 'ayuda-numero error-numero' : 'ayuda-numero'"
+              (input)="cambiarNumero($event)"
+            />
+            <button type="submit" class="btn btn-primario" [disabled]="cargando()">
+              {{ cargando() ? 'Consultando…' : 'Consultar' }}
+            </button>
+          </div>
+          @if (errorNumero()) {
+            <p id="error-numero" class="error"><span class="sr-only">Error: </span>{{ errorNumero() }}</p>
+          }
+        </div>
+      </form>
+
+      <p class="sr-only" role="status">{{ anuncio() }}</p>
+      @if (cargando()) {
+        <p class="ayuda" aria-hidden="true">Cargando póliza…</p>
       }
 
-      <dl class="resumen">
-        <div><dt>Tipo</dt><dd>{{ p.tipo === 'colectiva' ? 'Colectiva' : 'Individual' }}</dd></div>
-        <div><dt>Estado</dt><dd>{{ p.estado === 'vigente' ? 'Vigente' : 'Vencida' }}</dd></div>
-        <div><dt>Tomador</dt><dd>{{ p.tomador.nombre }} (documento {{ p.tomador.documento }})</dd></div>
-        <div><dt>Inmueble</dt><dd>{{ p.inmueble.tipo }} en {{ p.inmueble.ciudad }}</dd></div>
-        <div><dt>Vigencia</dt><dd>{{ formatearFecha(p.vigenciaDesde) }} a {{ formatearFecha(p.vigenciaHasta) }}</dd></div>
-        @if (p.tipo === 'colectiva') {
-          <div><dt>Unidades</dt><dd>{{ p.unidades }}</dd></div>
-        }
-        <div>
-          <dt>Coberturas</dt>
-          <dd>
-            <ul class="lista-simple">
-              @for (c of p.coberturas; track c.codigo) {
-                <li>{{ etiquetaCobertura(c.codigo) }}</li>
-              }
-            </ul>
-          </dd>
+      @if (errorCarga()) {
+        <div id="error-carga" class="alerta alerta-error" role="alert" tabindex="-1">
+          <p>{{ errorCarga() }}</p>
+          @if (poliza() === null && numero().trim() !== '') {
+            <button type="button" class="btn" (click)="reintentar()" [disabled]="cargando()">Intentar de nuevo</button>
+          }
         </div>
-      </dl>
+      }
     </section>
 
-    @if (p.estado === 'vigente') {
-      <section aria-labelledby="titulo-nuevo" class="seccion">
-        <h2 id="titulo-nuevo" class="sr-only">Nuevo aviso</h2>
-        <app-aviso-form [poliza]="p" (registrado)="refrescar()" />
+    @if (poliza(); as p) {
+      <section class="tarjeta" aria-labelledby="titulo-poliza">
+        <h2 id="titulo-poliza" class="tarjeta-titulo" tabindex="-1">
+          <span class="paso" aria-hidden="true">2</span> Póliza {{ p.numero }}
+          <span class="etiqueta" [class.etiqueta-alerta]="p.estado === 'vencida'">{{ p.estado === 'vigente' ? 'Vigente' : 'Vencida' }}</span>
+        </h2>
+
+        @if (p.estado === 'vencida') {
+          <div class="alerta alerta-error" role="note">
+            Esta póliza está <strong>vencida</strong>: no se pueden registrar avisos nuevos.
+          </div>
+        }
+
+        <dl class="resumen">
+          <div><dt>Tipo</dt><dd>{{ p.tipo === 'colectiva' ? 'Colectiva' : 'Individual' }}</dd></div>
+          <div><dt>Tomador</dt><dd>{{ p.tomador.nombre }} (documento {{ p.tomador.documento }})</dd></div>
+          <div><dt>Inmueble</dt><dd>{{ p.inmueble.tipo }} en {{ p.inmueble.ciudad }}</dd></div>
+          <div><dt>Vigencia</dt><dd>{{ formatearFecha(p.vigenciaDesde) }} a {{ formatearFecha(p.vigenciaHasta) }}</dd></div>
+          @if (p.tipo === 'colectiva') {
+            <div><dt>Unidades</dt><dd>{{ p.unidades }}</dd></div>
+          }
+          @if (p.valorReconstruccion !== undefined) {
+            <div class="dato-reservado">
+              <dt>Valor de reconstrucción</dt>
+              <dd>{{ formatearPesos(p.valorReconstruccion) }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Coberturas</dt>
+            <dd>
+              <ul class="lista-simple">
+                @for (c of p.coberturas; track c.codigo) {
+                  <li>
+                    {{ etiquetaCobertura(c.codigo) }} ({{ etiquetaCobertura(c.modalidad).toLowerCase() }})
+                    @if (c.valorAsegurado !== undefined) {
+                      <span class="dato-reservado-texto">· valor asegurado {{ formatearPesos(c.valorAsegurado) }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      @if (rol() === 'asesor' && p.estado === 'vigente') {
+        <section class="tarjeta tarjeta-registro" aria-labelledby="titulo-nuevo">
+          <h2 id="titulo-nuevo" class="tarjeta-titulo"><span class="paso" aria-hidden="true">3</span> Registrar aviso</h2>
+          <app-aviso-form [poliza]="p" (registrado)="refrescar()" />
+        </section>
+      }
+
+      <section class="tarjeta" aria-labelledby="titulo-avisos">
+        <h2 id="titulo-avisos" class="tarjeta-titulo">
+          <span class="paso" aria-hidden="true">{{ rol() === 'asesor' && p.estado === 'vigente' ? 4 : 3 }}</span> Avisos de la póliza
+        </h2>
+        @if (p.avisos.length === 0) {
+          <p>Esta póliza no tiene avisos.</p>
+        } @else {
+          <div class="tabla-contenedor" role="region" aria-label="Tabla de avisos, con desplazamiento horizontal" tabindex="0">
+            <table>
+              <caption class="sr-only">
+                Avisos de la póliza {{ p.numero }}, del más reciente al más antiguo. Página {{ p.paginacion.page }} de
+                {{ totalPaginas() }}.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Aviso</th>
+                  <th scope="col">Fecha de ocurrencia</th>
+                  <th scope="col">Cobertura</th>
+                  @if (p.tipo === 'colectiva') {
+                    <th scope="col">Unidad</th>
+                  }
+                  <th scope="col">Estado</th>
+                  <th scope="col">Reportante</th>
+                  <th scope="col">Documento</th>
+                  <th scope="col">Teléfono</th>
+                  @if (rol() === 'ajustador') {
+                    <th scope="col" class="dato-reservado-col">Reserva</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of p.avisos; track a.numeroAviso) {
+                  <tr>
+                    <th scope="row">{{ a.numeroAviso }}</th>
+                    <td>{{ formatearFecha(a.fechaOcurrencia) }}</td>
+                    <td>{{ etiquetaCobertura(a.cobertura) }}</td>
+                    @if (p.tipo === 'colectiva') {
+                      <td>{{ a.unidad }}</td>
+                    }
+                    <td>
+                      <span class="etiqueta" [class.etiqueta-especial]="a.estado === 'ajuste_especial'">{{ etiquetaEstado(a.estado) }}</span>
+                    </td>
+                    <td>{{ a.reportante.nombre }}</td>
+                    <td>{{ a.reportante.documento }}</td>
+                    <td>{{ a.reportante.telefono }}</td>
+                    @if (rol() === 'ajustador') {
+                      <td class="dato-reservado-col">{{ a.reserva === undefined ? '' : formatearPesos(a.reserva) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="paginacion" aria-label="Paginación de avisos">
+            <button type="button" class="btn" [disabled]="cargando() || p.paginacion.page <= 1" (click)="irAPagina(p.paginacion.page - 1)">
+              Anterior
+            </button>
+            <span>Página {{ p.paginacion.page }} de {{ totalPaginas() }} ({{ p.paginacion.total }} avisos)</span>
+            <button
+              type="button"
+              class="btn"
+              [disabled]="cargando() || p.paginacion.page >= totalPaginas()"
+              (click)="irAPagina(p.paginacion.page + 1)"
+            >
+              Siguiente
+            </button>
+          </nav>
+        }
       </section>
     }
-
-    <section aria-labelledby="titulo-avisos" class="seccion">
-      <h2 id="titulo-avisos">Avisos de la póliza</h2>
-      @if (p.avisos.length === 0) {
-        <p>Esta póliza no tiene avisos.</p>
-      } @else {
-        <div class="tabla-contenedor" role="region" aria-label="Tabla de avisos, con desplazamiento horizontal" tabindex="0">
-          <table>
-            <caption class="sr-only">
-              Avisos de la póliza {{ p.numero }}, del más reciente al más antiguo. Página {{ p.paginacion.page }} de
-              {{ totalPaginas() }}.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Aviso</th>
-                <th scope="col">Fecha de ocurrencia</th>
-                <th scope="col">Cobertura</th>
-                @if (p.tipo === 'colectiva') {
-                  <th scope="col">Unidad</th>
-                }
-                <th scope="col">Estado</th>
-                <th scope="col">Reportante</th>
-                <th scope="col">Documento</th>
-                <th scope="col">Teléfono</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (a of p.avisos; track a.numeroAviso) {
-                <tr>
-                  <th scope="row">{{ a.numeroAviso }}</th>
-                  <td>{{ formatearFecha(a.fechaOcurrencia) }}</td>
-                  <td>{{ etiquetaCobertura(a.cobertura) }}</td>
-                  @if (p.tipo === 'colectiva') {
-                    <td>{{ a.unidad }}</td>
-                  }
-                  <td>
-                    <span class="etiqueta" [class.etiqueta-especial]="a.estado === 'ajuste_especial'">{{ etiquetaEstado(a.estado) }}</span>
-                  </td>
-                  <td>{{ a.reportante.nombre }}</td>
-                  <td>{{ a.reportante.documento }}</td>
-                  <td>{{ a.reportante.telefono }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <nav class="paginacion" aria-label="Paginación de avisos">
-          <button type="button" class="btn" [disabled]="cargando() || p.paginacion.page <= 1" (click)="irAPagina(p.paginacion.page - 1)">
-            Anterior
-          </button>
-          <span>Página {{ p.paginacion.page }} de {{ totalPaginas() }} ({{ p.paginacion.total }} avisos)</span>
-          <button
-            type="button"
-            class="btn"
-            [disabled]="cargando() || p.paginacion.page >= totalPaginas()"
-            (click)="irAPagina(p.paginacion.page + 1)"
-          >
-            Siguiente
-          </button>
-        </nav>
-      }
-    </section>
-  }
-</main>
+  </main>
+</div>

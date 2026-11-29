@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { PolizaDetalle } from '../../domain/poliza';
 import { ErrorApi, PolizasApi } from '../../services/polizas-api';
-import { etiquetaCobertura, etiquetaEstado, formatearFecha } from '../../shared/formato';
+import { etiquetaCobertura, etiquetaEstado, formatearFecha, formatearPesos } from '../../shared/formato';
+import { Sesion, type Rol } from '../../services/sesion';
 import { AvisoForm } from './aviso-form';
 
 const FORMATO_NUMERO = /^[A-Z]{2}-\d{6}$/;
@@ -15,11 +16,14 @@ export const PAGE_SIZE = 50;
 })
 export class AvisoPage {
   private readonly api = inject(PolizasApi);
+  private readonly sesion = inject(Sesion);
   private consulta = 0;
 
   protected readonly etiquetaCobertura = etiquetaCobertura;
   protected readonly etiquetaEstado = etiquetaEstado;
   protected readonly formatearFecha = formatearFecha;
+  protected readonly formatearPesos = formatearPesos;
+  protected readonly rol = this.sesion.rol;
 
   protected readonly numero = signal('');
   protected readonly errorNumero = signal('');
@@ -32,6 +36,17 @@ export class AvisoPage {
     const p = this.poliza()?.paginacion;
     return p ? Math.max(1, Math.ceil(p.total / p.pageSize)) : 1;
   });
+
+  /** Simulacion del cambio de usuario. Se descarta lo cargado para no mezclar datos de un rol con otro. */
+  protected async cambiarRol(nuevo: Rol): Promise<void> {
+    if (nuevo === this.sesion.rol()) return;
+    const actual = this.poliza()?.numero;
+    this.sesion.rol.set(nuevo);
+    this.poliza.set(null);
+    this.errorCarga.set('');
+    this.anuncio.set(`Rol cambiado a ${nuevo === 'asesor' ? 'asesor' : 'ajustador'}.`);
+    if (actual) await this.cargar(actual, 1, true);
+  }
 
   protected cambiarNumero(evento: Event): void {
     this.numero.set((evento.target as HTMLInputElement).value);

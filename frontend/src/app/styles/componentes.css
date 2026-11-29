@@ -1,14 +1,85 @@
+/* ---------- Estructura ---------- */
+.app {
+  min-height: 100vh;
+  background: var(--color-fondo-pagina);
+}
+
 .encabezado {
   background: var(--color-primario);
   color: var(--color-primario-texto);
-  padding: var(--espacio) 1.5rem;
 }
-.encabezado h1 {
+.encabezado-contenido {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.marca h1 {
   margin: 0;
   font-size: 1.5rem;
 }
-.encabezado p {
-  margin: 0.25rem 0 0;
+.marca p {
+  margin: 0.125rem 0 0;
+  opacity: 0.95;
+}
+
+/* Selector de rol: control segmentado */
+.selector-rol {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.selector-rol legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.opciones-rol {
+  display: inline-flex;
+  border: 2px solid var(--color-primario-texto);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.opcion-rol {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--alto-control);
+  margin: 0;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  color: var(--color-primario-texto);
+  cursor: pointer;
+}
+.opcion-rol input {
+  width: 1.125rem;
+  min-height: 0;
+  height: 1.125rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--color-primario);
+}
+.opcion-rol.activa {
+  background: var(--color-primario-texto);
+  color: var(--color-primario);
+}
+.opcion-rol:focus-within {
+  outline: 3px solid var(--color-primario-texto);
+  outline-offset: -5px;
+}
+
+.banda-rol {
+  margin: 0;
+  padding: 0.625rem 1.5rem;
+  background: var(--color-primario-suave);
+  color: var(--color-primario-oscuro);
+  border-bottom: 3px solid var(--color-primario);
+  text-align: center;
 }
 
 main {
@@ -20,10 +91,52 @@ main:focus {
   outline: none;
 }
 
-.seccion {
-  margin-top: 2rem;
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+.tarjeta-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+}
+.paso {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: var(--color-primario-texto);
+  font-size: 1rem;
 }
 
+/* El formulario de registro se distingue de la busqueda: borde superior de color y fondo propio */
+.tarjeta-registro {
+  border-top: 6px solid var(--color-primario);
+  background: linear-gradient(var(--color-fondo), var(--color-fondo));
+}
+.formulario {
+  margin: 0;
+}
+.formulario-titulo {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  color: var(--color-primario-oscuro);
+}
+
+/* ---------- Formularios ---------- */
+.busqueda .campo {
+  margin-bottom: 0;
+}
 .campo {
   margin: 0 0 1.25rem;
   max-width: 40rem;
@@ -42,6 +155,15 @@ fieldset {
 }
 legend {
   padding: 0 0.5rem;
+}
+.grupo {
+  background: var(--color-fondo-suave);
+  border-color: var(--color-borde-suave);
+  border-left: 6px solid var(--color-primario);
+}
+.grupo legend {
+  color: var(--color-primario-oscuro);
+  font-size: 1.0625rem;
 }
 
 input,
@@ -63,6 +185,7 @@ input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
   border-color: var(--color-error);
+  background: var(--color-error-fondo);
 }
 
 .fila {
@@ -86,6 +209,7 @@ textarea[aria-invalid='true'] {
   font-weight: 600;
 }
 
+/* ---------- Botones ---------- */
 .btn {
   min-height: var(--alto-control);
   min-width: var(--alto-control);
@@ -98,9 +222,15 @@ textarea[aria-invalid='true'] {
   border-radius: var(--radio);
   cursor: pointer;
 }
+.btn:hover:not(:disabled) {
+  background: var(--color-primario-suave);
+}
 .btn-primario {
   color: var(--color-primario-texto);
   background: var(--color-primario);
+}
+.btn-primario:hover:not(:disabled) {
+  background: var(--color-primario-oscuro);
 }
 .btn:disabled {
   cursor: not-allowed;
@@ -115,6 +245,7 @@ textarea[aria-invalid='true'] {
   margin-top: 1rem;
 }
 
+/* ---------- Mensajes ---------- */
 .alerta {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
@@ -167,15 +298,21 @@ textarea[aria-invalid='true'] {
   font-size: 1.5rem;
 }
 
+/* ---------- Resumen y tabla ---------- */
 .resumen {
   display: grid;
   gap: 0.5rem;
-  margin: 1rem 0;
+  margin: 1rem 0 0;
 }
 .resumen div {
   display: grid;
   grid-template-columns: minmax(9rem, 14rem) 1fr;
   gap: 0.75rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+.resumen div:last-child {
+  border-bottom: 0;
 }
 .resumen dt {
   font-weight: 600;
@@ -186,6 +323,25 @@ textarea[aria-invalid='true'] {
 .lista-simple {
   margin: 0;
   padding-left: 1.25rem;
+}
+
+/* Datos que solo ve el ajustador */
+.resumen .dato-reservado {
+  padding: 0.375rem 0.5rem;
+  background: var(--color-reservado-fondo);
+  border-left: 4px solid var(--color-reservado);
+  color: var(--color-reservado);
+}
+.dato-reservado-texto {
+  color: var(--color-reservado);
+  font-weight: 600;
+}
+th.dato-reservado-col,
+td.dato-reservado-col {
+  background: var(--color-reservado-fondo);
+  color: var(--color-reservado);
+  font-weight: 600;
+  text-align: right;
 }
 
 .tabla-contenedor {
@@ -201,23 +357,38 @@ th,
 td {
   padding: 0.5rem 0.75rem;
   text-align: left;
-  border-bottom: 1px solid #c4c9d1;
+  border-bottom: 1px solid var(--color-borde-suave);
   white-space: nowrap;
 }
 thead th {
+  background: var(--color-primario-suave);
+  color: var(--color-primario-oscuro);
+}
+tbody tr:nth-child(even) {
   background: var(--color-fondo-suave);
+}
+tbody tr:hover {
+  background: var(--color-primario-suave);
 }
 .etiqueta {
   display: inline-block;
-  padding: 0.125rem 0.5rem;
-  border: 1px solid var(--color-borde);
+  padding: 0.125rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-exito);
+  background: var(--color-exito-fondo);
+  border: 1px solid var(--color-exito);
   border-radius: 999px;
 }
 .etiqueta-especial {
   color: var(--color-especial);
   background: var(--color-especial-fondo);
   border-color: var(--color-especial);
-  font-weight: 600;
+}
+.etiqueta-alerta {
+  color: var(--color-error);
+  background: var(--color-error-fondo);
+  border-color: var(--color-error);
 }
 .paginacion {
   display: flex;
@@ -234,6 +405,12 @@ thead th {
     gap: 0;
   }
   main {
+    padding: 1rem;
+  }
+  .tarjeta {
+    padding: 1rem;
+  }
+  .encabezado-contenido {
     padding: 1rem;
   }
 }

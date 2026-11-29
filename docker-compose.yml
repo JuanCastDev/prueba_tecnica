@@ -58,6 +58,7 @@ services:
     environment:
       BACKEND_URL: http://backend:3000
       TOKEN_ASESOR: ${TOKEN_ASESOR}
+      TOKEN_AJUSTADOR: ${TOKEN_AJUSTADOR}
     ports:
       - "4200:80"
 

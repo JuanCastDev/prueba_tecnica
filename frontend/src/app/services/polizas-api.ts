@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
+import { Sesion } from './sesion';
 import type {
   ErrorCampoApi,
   PolizaDetalle,
@@ -33,10 +34,11 @@ function traducir(e: unknown): ErrorApi {
 @Injectable({ providedIn: 'root' })
 export class PolizasApi {
   private readonly http = inject(HttpClient);
+  private readonly sesion = inject(Sesion);
 
   consultar(numero: string, page: number, pageSize: number): Promise<PolizaDetalle> {
     return this.llamar(
-      this.http.get<PolizaDetalle>(`/api/polizas/${encodeURIComponent(numero)}`, {
+      this.http.get<PolizaDetalle>(`${this.sesion.rutaApi()}/polizas/${encodeURIComponent(numero)}`, {
         params: { page, pageSize },
       }),
     );
@@ -45,7 +47,7 @@ export class PolizasApi {
   /** Calcula el estado que tendría el aviso sin guardarlo. */
   simular(numero: string, solicitud: SolicitudAviso): Promise<ResultadoSimulacion> {
     return this.llamar(
-      this.http.post<ResultadoSimulacion>(`/api/polizas/${encodeURIComponent(numero)}/avisos`, solicitud, {
+      this.http.post<ResultadoSimulacion>(`${this.sesion.rutaApi()}/polizas/${encodeURIComponent(numero)}/avisos`, solicitud, {
         params: { simular: 'true' },
       }),
     );
@@ -54,7 +56,7 @@ export class PolizasApi {
   /** El servidor es idempotente: reenviar la misma solicitud devuelve el mismo aviso. */
   registrar(numero: string, solicitud: SolicitudAviso): Promise<ResultadoRegistro> {
     return this.llamar(
-      this.http.post<ResultadoRegistro>(`/api/polizas/${encodeURIComponent(numero)}/avisos`, solicitud),
+      this.http.post<ResultadoRegistro>(`${this.sesion.rutaApi()}/polizas/${encodeURIComponent(numero)}/avisos`, solicitud),
     );
   }
 

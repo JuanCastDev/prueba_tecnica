@@ -66,6 +66,20 @@ describe('accesibilidad (axe-core, WCAG 2.2 AA)', () => {
     expect(await revisar(el)).toEqual([]);
   });
 
+  it('vista de ajustador con valores reservados', async () => {
+    api.poliza = {
+      ...POLIZA_COLECTIVA,
+      valorReconstruccion: 8_900_000_000,
+      coberturas: [{ codigo: 'zonas_comunes_agua', modalidad: 'valor_real', valorAsegurado: 7_120_000_000 }],
+      avisos: POLIZA_COLECTIVA.avisos.map((a) => ({ ...a, reserva: 3_000_000 })),
+    };
+    await cargar();
+    (q('input[name="rol"][value="ajustador"]') as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+    await tick();
+    expect(q('.app')?.getAttribute('data-rol')).toBe('ajustador');
+    expect(await revisar(el)).toEqual([]);
+  });
+
   it('revisión previa con ajuste especial', async () => {
     api.estadoSimulado = 'ajuste_especial';
     await cargar();
