@@ -1,0 +1,259 @@
+@switch (fase()) {
+  @case ('exito') {
+    <section class="panel panel-exito" aria-labelledby="titulo-exito">
+      <h3 id="titulo-exito" tabindex="-1">Aviso registrado</h3>
+      <p role="status">
+        Número de aviso: <strong class="numero-aviso">{{ numeroAviso() }}</strong>
+      </p>
+      @if (estadoFinal() === 'ajuste_especial') {
+        <p class="aviso-especial">
+          <strong>Ajuste especial.</strong> El aviso pasa a un ajustador sénior antes de cualquier pago. Confirme al cliente
+          que ya se le informó en esta llamada.
+        </p>
+      }
+      <button type="button" class="btn" (click)="nuevoAviso()">Registrar otro aviso</button>
+    </section>
+  }
+
+  @case ('revisando') {
+    <ng-container *ngTemplateOutlet="revision" />
+  }
+  @case ('enviando') {
+    <ng-container *ngTemplateOutlet="revision" />
+  }
+
+  @default {
+    <form (submit)="revisar($event)" novalidate aria-labelledby="titulo-form" [attr.aria-busy]="ocupado()">
+      <h3 id="titulo-form">Registrar aviso de siniestro</h3>
+      <p class="ayuda">Los campos son obligatorios, salvo que se indique lo contrario.</p>
+
+      @if (errorGeneral()) {
+        <div id="error-general" class="alerta alerta-error" role="alert" tabindex="-1">{{ errorGeneral() }}</div>
+      }
+
+      @if (listaErrores().length > 0) {
+        <div id="resumen-errores" class="alerta alerta-error" role="alert" tabindex="-1">
+          <p><strong>Revise los campos con error:</strong></p>
+          <ul>
+            @for (e of listaErrores(); track e.campo) {
+              <li>
+                <a [href]="'#' + idCampo(e.campo)" (click)="irACampo($event, e.campo)">{{ e.etiqueta }}</a>: {{ e.mensaje }}
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="campo">
+        <label for="campo-cobertura">Cobertura afectada</label>
+        <select
+          id="campo-cobertura"
+          aria-required="true"
+          [attr.aria-invalid]="errores()['cobertura'] ? 'true' : null"
+          [attr.aria-describedby]="errores()['cobertura'] ? 'error-cobertura' : null"
+          (change)="cambiar('cobertura', $event)"
+        >
+          <option value="" [selected]="valores().cobertura === ''">Seleccione una cobertura</option>
+          @for (c of poliza().coberturas; track c.codigo) {
+            <option [value]="c.codigo" [selected]="valores().cobertura === c.codigo">{{ etiquetaCobertura(c.codigo) }}</option>
+          }
+        </select>
+        @if (errores()['cobertura']) {
+          <p id="error-cobertura" class="error"><span class="sr-only">Error: </span>{{ errores()['cobertura'] }}</p>
+        }
+      </div>
+
+      @if (esColectiva()) {
+        <div class="campo">
+          <label for="campo-unidad">Unidad desde la que se reporta</label>
+          <p id="ayuda-unidad" class="ayuda">Número de apartamento o casa, de 1 a {{ poliza().unidades }}.</p>
+          <input
+            id="campo-unidad"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-required="true"
+            [value]="valores().unidad"
+            [attr.aria-invalid]="errores()['unidad'] ? 'true' : null"
+            [attr.aria-describedby]="errores()['unidad'] ? 'ayuda-unidad error-unidad' : 'ayuda-unidad'"
+            (input)="cambiar('unidad', $event)"
+          />
+          @if (errores()['unidad']) {
+            <p id="error-unidad" class="error"><span class="sr-only">Error: </span>{{ errores()['unidad'] }}</p>
+          }
+        </div>
+      }
+
+      <div class="campo">
+        <label for="campo-fechaOcurrencia">Fecha de ocurrencia</label>
+        <p id="ayuda-fecha" class="ayuda">
+          Dentro de la vigencia ({{ formatearFecha(poliza().vigenciaDesde) }} a {{ formatearFecha(poliza().vigenciaHasta) }}) y no
+          posterior a hoy.
+        </p>
+        <input
+          id="campo-fechaOcurrencia"
+          type="date"
+          aria-required="true"
+          [min]="poliza().vigenciaDesde"
+          [max]="fechaMaxima()"
+          [value]="valores().fechaOcurrencia"
+          [attr.aria-invalid]="errores()['fechaOcurrencia'] ? 'true' : null"
+          [attr.aria-describedby]="errores()['fechaOcurrencia'] ? 'ayuda-fecha error-fechaOcurrencia' : 'ayuda-fecha'"
+          (input)="cambiar('fechaOcurrencia', $event)"
+        />
+        @if (errores()['fechaOcurrencia']) {
+          <p id="error-fechaOcurrencia" class="error"><span class="sr-only">Error: </span>{{ errores()['fechaOcurrencia'] }}</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="campo-perdidaEstimada">Pérdida estimada (en pesos)</label>
+        <p id="ayuda-perdida" class="ayuda">Número entero, sin decimales. Ejemplo: 6200000 o 6.200.000.</p>
+        <input
+          id="campo-perdidaEstimada"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          aria-required="true"
+          [value]="valores().perdidaEstimada"
+          [attr.aria-invalid]="errores()['perdidaEstimada'] ? 'true' : null"
+          [attr.aria-describedby]="errores()['perdidaEstimada'] ? 'ayuda-perdida error-perdidaEstimada' : 'ayuda-perdida'"
+          (input)="cambiar('perdidaEstimada', $event)"
+        />
+        @if (errores()['perdidaEstimada']) {
+          <p id="error-perdidaEstimada" class="error"><span class="sr-only">Error: </span>{{ errores()['perdidaEstimada'] }}</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="campo-descripcion">Descripción del siniestro</label>
+        <p id="ayuda-descripcion" class="ayuda">
+          Lo que cuenta el cliente, de 20 a 1.000 caracteres. Escritos: {{ longitudDescripcion() }}.
+        </p>
+        <textarea
+          id="campo-descripcion"
+          rows="5"
+          aria-required="true"
+          [value]="valores().descripcion"
+          [attr.aria-invalid]="errores()['descripcion'] ? 'true' : null"
+          [attr.aria-describedby]="errores()['descripcion'] ? 'ayuda-descripcion error-descripcion' : 'ayuda-descripcion'"
+          (input)="cambiar('descripcion', $event)"
+        ></textarea>
+        @if (errores()['descripcion']) {
+          <p id="error-descripcion" class="error"><span class="sr-only">Error: </span>{{ errores()['descripcion'] }}</p>
+        }
+      </div>
+
+      <fieldset>
+        <legend>Reportante (quien llama)</legend>
+
+        <div class="campo">
+          <label for="campo-reportante-nombre">Nombre completo</label>
+          <input
+            id="campo-reportante-nombre"
+            type="text"
+            autocomplete="name"
+            aria-required="true"
+            [value]="valores().nombre"
+            [attr.aria-invalid]="errores()['reportante.nombre'] ? 'true' : null"
+            [attr.aria-describedby]="errores()['reportante.nombre'] ? 'error-reportante-nombre' : null"
+            (input)="cambiar('nombre', $event)"
+          />
+          @if (errores()['reportante.nombre']) {
+            <p id="error-reportante-nombre" class="error"><span class="sr-only">Error: </span>{{ errores()['reportante.nombre'] }}</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="campo-reportante-documento">Número de documento</label>
+          <div class="fila">
+            <select
+              id="campo-reportante-tipo-documento"
+              aria-label="Tipo de documento"
+              (change)="cambiar('documentoTipo', $event)"
+            >
+              @for (t of tiposDocumento; track t) {
+                <option [value]="t" [selected]="valores().documentoTipo === t">{{ t }}</option>
+              }
+            </select>
+            <input
+              id="campo-reportante-documento"
+              type="text"
+              autocomplete="off"
+              aria-required="true"
+              [value]="valores().documentoNumero"
+              [attr.aria-invalid]="errores()['reportante.documento'] ? 'true' : null"
+              [attr.aria-describedby]="errores()['reportante.documento'] ? 'error-reportante-documento' : null"
+              (input)="cambiar('documentoNumero', $event)"
+            />
+          </div>
+          @if (errores()['reportante.documento']) {
+            <p id="error-reportante-documento" class="error"><span class="sr-only">Error: </span>{{ errores()['reportante.documento'] }}</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="campo-reportante-telefono">Teléfono</label>
+          <p id="ayuda-telefono" class="ayuda">Solo dígitos, de 7 a 15.</p>
+          <input
+            id="campo-reportante-telefono"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            aria-required="true"
+            [value]="valores().telefono"
+            [attr.aria-invalid]="errores()['reportante.telefono'] ? 'true' : null"
+            [attr.aria-describedby]="errores()['reportante.telefono'] ? 'ayuda-telefono error-reportante-telefono' : 'ayuda-telefono'"
+            (input)="cambiar('telefono', $event)"
+          />
+          @if (errores()['reportante.telefono']) {
+            <p id="error-reportante-telefono" class="error"><span class="sr-only">Error: </span>{{ errores()['reportante.telefono'] }}</p>
+          }
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primario" [disabled]="ocupado()">
+        {{ fase() === 'consultando' ? 'Verificando…' : 'Revisar aviso' }}
+      </button>
+    </form>
+  }
+}
+
+<ng-template #revision>
+  <section class="panel" [class.panel-especial]="estadoPrevisto() === 'ajuste_especial'" aria-labelledby="titulo-revision" [attr.aria-busy]="fase() === 'enviando'">
+    <h3 id="titulo-revision" tabindex="-1">Revise antes de registrar</h3>
+
+    @if (errorGeneral()) {
+      <div id="error-general" class="alerta alerta-error" role="alert" tabindex="-1">{{ errorGeneral() }}</div>
+    }
+
+    @if (estadoPrevisto() === 'ajuste_especial') {
+      <div class="aviso-especial" role="note">
+        <p><strong>Este aviso quedará en AJUSTE ESPECIAL.</strong></p>
+        <p>Pasa a un ajustador sénior antes de cualquier pago. Infórmeselo al cliente durante esta llamada.</p>
+      </div>
+    } @else {
+      <p>Este aviso quedará en estado <strong>registrado</strong>.</p>
+    }
+
+    @if (solicitud(); as s) {
+      <dl class="resumen">
+        <div><dt>Póliza</dt><dd>{{ poliza().numero }}</dd></div>
+        <div><dt>Cobertura</dt><dd>{{ etiquetaCobertura(s.cobertura) }}</dd></div>
+        @if (s.unidad !== undefined) {
+          <div><dt>Unidad</dt><dd>{{ s.unidad }}</dd></div>
+        }
+        <div><dt>Fecha de ocurrencia</dt><dd>{{ formatearFecha(s.fechaOcurrencia) }}</dd></div>
+        <div><dt>Pérdida estimada</dt><dd>{{ formatearPesos(s.perdidaEstimada) }}</dd></div>
+        <div><dt>Reportante</dt><dd>{{ s.reportante.nombre }}</dd></div>
+      </dl>
+    }
+
+    <div class="acciones">
+      <button type="button" class="btn btn-primario" (click)="confirmar()" [disabled]="ocupado()">
+        {{ fase() === 'enviando' ? 'Registrando…' : 'Confirmar y registrar' }}
+      </button>
+      <button type="button" class="btn" (click)="volverAEditar()" [disabled]="ocupado()">Volver a editar</button>
+    </div>
+  </section>
+</ng-template>
