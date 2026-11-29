@@ -1,4 +1,4 @@
-﻿# Aviso de siniestro de hogar — Aseguradora Cordillera
+# Aviso de siniestro de hogar — Aseguradora Cordillera
 
 Corte vertical: API (Express + TypeScript), persistencia (MySQL 8.4) y pantalla del asesor (Angular).
 Las decisiones, supuestos y riesgos están en `DECISIONES.md`, `RIESGOS.md`, `INCIDENTE.md` y `GUIA-EXTENSION.md`.
