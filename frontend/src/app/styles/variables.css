@@ -1,0 +1,21 @@
+:root {
+  /* Contrastes calculados contra el fondo (todos ≥ 4.5:1; texto grande ≥ 3:1) */
+  --color-texto: #1a1a1a;
+  --color-texto-suave: #4a4a4a;
+  --color-fondo: #ffffff;
+  --color-fondo-suave: #f3f5f8;
+  --color-borde: #6b7280;
+  --color-primario: #0b4f8a;
+  --color-primario-texto: #ffffff;
+  --color-error: #9b1c1c;
+  --color-error-fondo: #fdecec;
+  --color-especial: #5c3b00;
+  --color-especial-fondo: #fff4d6;
+  --color-exito-fondo: #e6f4ea;
+  --color-exito: #14532d;
+  --color-foco: #0b4f8a;
+
+  --espacio: 1rem;
+  --radio: 6px;
+  --alto-control: 2.75rem; /* ≥ 24x24 px exigidos por WCAG 2.5.8; aquí 44 px */
+}
